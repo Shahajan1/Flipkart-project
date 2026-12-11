@@ -1,0 +1,64 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: flipkart-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me_in_env}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - flipkart-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flipkart-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: ${PORT:-8080}
+      NODE_ENV: production
+      MONGO_URI: ${MONGO_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - flipkart-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API: ${VITE_API:-http://localhost:8080}
+        VITE_SERVER_URL: ${VITE_SERVER_URL:-http://localhost:8080}
+        VITE_STRIPE_PUBLISH_KEY: ${VITE_STRIPE_PUBLISH_KEY}
+    container_name: flipkart-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - flipkart-net
+
+volumes:
+  mongo_data:
+
+networks:
+  flipkart-net:
+    driver: bridge
