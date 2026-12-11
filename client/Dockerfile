@@ -1,27 +1,37 @@
-# Stage 1: Build React (Vite) static bundle
-FROM node:20-alpine AS builder
+
+# Stage 1: Build React application
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
+# Copy package files
 COPY package*.json ./
+
+# Install dependencies
 RUN npm ci
 
-ARG VITE_API=http://localhost:8080
-ARG VITE_SERVER_URL=http://localhost:8080
-ARG VITE_STRIPE_PUBLISH_KEY
-
-ENV VITE_API=$VITE_API
-ENV VITE_SERVER_URL=$VITE_SERVER_URL
-ENV VITE_STRIPE_PUBLISH_KEY=$VITE_STRIPE_PUBLISH_KEY
-
+# Copy frontend source code
 COPY . .
+
+# Configure API URL for Nginx reverse proxy
+ARG VITE_SERVER_URL=""
+ENV VITE_SERVER_URL=${VITE_SERVER_URL}
+
+# Build production frontend
 RUN npm run build
 
-# Stage 2: Serve static files with Nginx
-FROM nginx:1.27-alpine AS runtime
 
+# Stage 2: Serve frontend using Nginx
+FROM nginx:alpine
+
+# Copy production build
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# Copy custom Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
 
+# Expose HTTP port
 EXPOSE 80
+
+# Start Nginx
 CMD ["nginx", "-g", "daemon off;"]
