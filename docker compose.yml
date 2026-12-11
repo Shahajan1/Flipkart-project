@@ -1,13 +1,9 @@
+
 services:
   mongo:
     image: mongo:7
     container_name: flipkart-mongo
     restart: unless-stopped
-    ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me_in_env}
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -24,15 +20,11 @@ services:
       dockerfile: Dockerfile
     container_name: flipkart-backend
     restart: unless-stopped
-    ports:
-      - "8080:8080"
     environment:
-      PORT: ${PORT:-8080}
+      PORT: 8080
       NODE_ENV: production
-      MONGO_URI: ${MONGO_URI}
-      JWT_SECRET: ${JWT_SECRET}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
-      SENDGRID_API_KEY: ${SENDGRID_API_KEY}
+      MONGODB_URI: mongodb://mongo:27017/flipkart
+      JWT_SECRET: flipkart_demo_secret
     depends_on:
       mongo:
         condition: service_healthy
@@ -41,12 +33,10 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./client
       dockerfile: Dockerfile
       args:
-        VITE_API: ${VITE_API:-http://localhost:8080}
-        VITE_SERVER_URL: ${VITE_SERVER_URL:-http://localhost:8080}
-        VITE_STRIPE_PUBLISH_KEY: ${VITE_STRIPE_PUBLISH_KEY}
+        VITE_SERVER_URL: ""
     container_name: flipkart-frontend
     restart: unless-stopped
     ports:
