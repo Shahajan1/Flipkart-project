@@ -7,17 +7,10 @@ pipeline {
     }
 
     environment {
-        COMPOSE_FILE = 'docker-compose.yml'
+        COMPOSE_FILE = 'compose.yml'
     }
 
     stages {
-
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/Shahajan1/Flipkart-project.git'
-            }
-        }
 
         stage('Build Docker Images') {
             steps {
