@@ -385,5 +385,16 @@ An AMI captures a machine image, but repeatable deployments still require delibe
 - [ ] Successful scale-out event confirmed, if claiming that scaling was tested.
 
 ---
+## 👨‍💻 Author
 
+**Shahajan Shaikh**
+
+DevOps & AWS Cloud Enthusiast
+
+- GitHub: [Shahajan1](https://github.com/Shahajan1)
+- LinkedIn: [Shahajan Shaikh](https://www.linkedin.com/in/shahajanshaikh/)
+
+---
+
+⭐ If you find this project useful, feel free to explore the repository!
 
